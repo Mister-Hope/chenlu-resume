@@ -70,7 +70,7 @@ export const A4Page = ({ children }: A4PageProps): ReactElement => {
     /**
      * 根据舞台内容区宽度重算缩放比例。
      *
-     * @param availableWidth 舞台内容区宽度（已扣除内边距与滚动条）
+     * @param availableWidth - 舞台内容区宽度（已扣除内边距与滚动条）
      */
     const update = (availableWidth: number): void => {
       // offsetWidth 是布局尺寸、不受 transform 影响，可以安全地作为缩放基准

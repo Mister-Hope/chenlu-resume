@@ -10,7 +10,7 @@ import type { ResumeVariant } from "./src/types.ts";
 /**
  * 把文本转义成可安全放进 HTML 属性值的形式。
  *
- * @param value 原始文本
+ * @param value - 原始文本
  * @returns 转义后的文本
  */
 const escapeHtml = (value: string): string =>
@@ -25,7 +25,7 @@ const escapeHtml = (value: string): string =>
  *
  * 有未登记的占位符残留时直接抛错，避免把 `{{...}}` 发到线上。
  *
- * @param siteMeta 当前简历方向的元信息
+ * @param siteMeta - 当前简历方向的元信息
  * @returns Vite 插件
  */
 const htmlTemplate = (siteMeta: SiteMeta): Plugin => {
@@ -46,7 +46,7 @@ const htmlTemplate = (siteMeta: SiteMeta): Plugin => {
     name: "resume-html-template",
     transformIndexHtml: {
       order: "pre",
-      handler: (html) => {
+      handler: (html): string => {
         const filled = Object.entries(htmlTokens).reduce(
           (output, [token, value]) => output.replaceAll(token, escapeHtml(value)),
           html,

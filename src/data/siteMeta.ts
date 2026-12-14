@@ -31,7 +31,7 @@ export interface SiteMeta {
  *
  * `index.html` 中的 `{{...}}` 占位符由 `vite.config.ts` 用这里的值填充， 因此标题、简介、地址都只需要维护这一份。
  *
- * @param variant 教师 / 科研方向
+ * @param variant - 教师 / 科研方向
  * @returns 对应方向的站点元信息
  */
 export const getSiteMeta = (variant: ResumeVariant): SiteMeta => {
