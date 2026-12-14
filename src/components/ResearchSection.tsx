@@ -16,7 +16,7 @@ const FIRST_AUTHOR_LABELS = new Set(["第一作者", "共同一作"]);
 /**
  * 作者标签样式：突出第一作者与共同一作，其余署名保持中性。
  *
- * @param authorship 署名文案
+ * @param authorship - 署名文案
  * @returns 对应的样式类名
  */
 const getAuthorshipStyle = (authorship: string): string =>

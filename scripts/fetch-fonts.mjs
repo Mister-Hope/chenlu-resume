@@ -47,7 +47,7 @@ const PRINTABLE_RANGES = [
 /**
  * 判断某个码点是否属于需要收录的字符。
  *
- * @param codePoint 待判定的码点
+ * @param codePoint - 待判定的码点
  * @returns 属于收录范围时返回 true
  */
 const isPrintable = (codePoint) =>
@@ -91,8 +91,8 @@ const collectCharset = () => {
 /**
  * 请求某个字体族的子集 CSS，并把其中的字体文件下载到本地。
  *
- * @param font 字体配置
- * @param charset 需要包含的字符集
+ * @param font - 字体配置
+ * @param charset - 需要包含的字符集
  * @returns 下载到的字体文件字节数
  */
 const fetchFont = async (font, charset) => {
@@ -197,8 +197,8 @@ const KNOWN_TAGS = [
 /**
  * 读取 woff2 中的 Base128 变长整数。
  *
- * @param buffer 原始数据
- * @param start 起始偏移
+ * @param buffer - 原始数据
+ * @param start - 起始偏移
  * @returns 解析出的数值与下一个字节的偏移
  */
 const readBase128 = (buffer, start) => {
@@ -218,7 +218,7 @@ const readBase128 = (buffer, start) => {
 /**
  * 解压 woff2（表在 brotli 流中顺序存放），返回各表的偏移与解压后的数据。
  *
- * @param buffer Woff2 原始数据
+ * @param buffer - Woff2 原始数据
  * @returns 表目录与解压后的表数据
  */
 const inflate = (buffer) => {
@@ -261,9 +261,9 @@ const inflate = (buffer) => {
 /**
  * 读取 cmap 格式 4（BMP）子表，把码点写入集合。
  *
- * @param view Cmap 表数据视图
- * @param subtable 子表在视图中的偏移
- * @param codePoints 收集码点的集合
+ * @param view - Cmap 表数据视图
+ * @param subtable - 子表在视图中的偏移
+ * @param codePoints - 收集码点的集合
  */
 const readFormat4 = (view, subtable, codePoints) => {
   const segments = view.readUInt16BE(subtable + 6) / 2;
@@ -279,9 +279,9 @@ const readFormat4 = (view, subtable, codePoints) => {
 /**
  * 读取 cmap 格式 12（UCS-4）子表，把码点写入集合。
  *
- * @param view Cmap 表数据视图
- * @param subtable 子表在视图中的偏移
- * @param codePoints 收集码点的集合
+ * @param view - Cmap 表数据视图
+ * @param subtable - 子表在视图中的偏移
+ * @param codePoints - 收集码点的集合
  */
 const readFormat12 = (view, subtable, codePoints) => {
   for (let groupIndex = 0; groupIndex < view.readUInt32BE(subtable + 12); groupIndex++) {
@@ -296,7 +296,7 @@ const readFormat12 = (view, subtable, codePoints) => {
 /**
  * 读取 cmap（格式 4 / 12）中实际包含的字形码点，用于校验子集覆盖情况。
  *
- * @param buffer Woff2 原始数据
+ * @param buffer - Woff2 原始数据
  * @returns 包含的码点集合
  */
 const readCmap = (buffer) => {
