@@ -7,6 +7,8 @@ import { ResumeSectionHeader } from "./ResumeSectionHeader";
 
 interface HonorsSectionProps {
   awards: AwardCategory[];
+  /** 科研版：为重点奖项增加浅色底徽章 */
+  emphasize?: boolean;
 }
 
 /** 奖项名以「 ×N」结尾表示获得 N 次，这里把它拆出来单独高亮 */
@@ -20,7 +22,7 @@ const splitTimes = (item: string): { name: string; times: string | null } => {
     : { name: item, times: null };
 };
 
-export const HonorsSection = ({ awards }: HonorsSectionProps): ReactElement => (
+export const HonorsSection = ({ awards, emphasize = false }: HonorsSectionProps): ReactElement => (
   <div className="mb-2">
     <ResumeSectionHeader icon={<Trophy className="w-3.5 h-3.5" />} title="个人荣誉" />
 
@@ -34,11 +36,28 @@ export const HonorsSection = ({ awards }: HonorsSectionProps): ReactElement => (
             {category.items.map((item, itemIdx) => {
               const { name, times } = splitTimes(item);
               const highlighted = category.highlight?.includes(name) ?? false;
+
+              if (!emphasize) {
+                return (
+                  <Fragment key={item}>
+                    {itemIdx > 0 ? "、" : null}
+                    <span className={highlighted ? "text-red-700 font-bold" : ""}>{name}</span>
+                    {times ? <span className="text-nenu font-bold">×{times}</span> : null}
+                  </Fragment>
+                );
+              }
+
               return (
                 <Fragment key={item}>
                   {itemIdx > 0 ? "、" : null}
-                  <span className={highlighted ? "text-red-700 font-bold" : ""}>{name}</span>
-                  {times ? <span className="text-nenu font-bold">×{times}</span> : null}
+                  <span
+                    className={
+                      highlighted ? "rounded-[3px] bg-red-50 px-1.5 font-bold text-red-700" : ""
+                    }
+                  >
+                    {name}
+                    {times ? <span className="font-bold text-nenu">×{times}</span> : null}
+                  </span>
                 </Fragment>
               );
             })}

@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "build": "vite build --mode teaching",
+    "build:minimal": "vite build --mode minimal",
     "build:research": "vite build --mode research",
     "build:teaching": "vite build --mode teaching",
     "check": "tsc --noEmit",
     "clean": "rm -rf dist",
     "dev": "vite --mode teaching",
+    "dev:minimal": "vite --mode minimal",
     "dev:research": "vite --mode research",
     "dev:teaching": "vite --mode teaching",
     "fonts:fetch": "node scripts/fetch-fonts.mjs",

@@ -61,8 +61,20 @@ const htmlTemplate = (siteMeta: SiteMeta): Plugin => {
   };
 };
 
+/**
+ * 构建模式到简历预设的映射；未知模式回退到教师预设。
+ *
+ * @param mode - Vite 构建模式
+ * @returns 对应的简历预设
+ */
+const resolveVariant = (mode: string): ResumeVariant => {
+  if (mode === "research") return "research";
+  if (mode === "minimal") return "minimal";
+  return "teaching";
+};
+
 export default defineConfig(({ mode }) => {
-  const variant: ResumeVariant = mode === "research" ? "research" : "teaching";
+  const variant = resolveVariant(mode);
 
   return {
     plugins: [htmlTemplate(getSiteMeta(variant)), react(), tailwindcss()],

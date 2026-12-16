@@ -1,9 +1,10 @@
-import { Phone, Mail, MessageSquare, Award } from "lucide-react";
+import { Award, MapPin } from "lucide-react";
 import { Fragment } from "react";
 import type { ReactElement } from "react";
 
 import { DEFAULT_AVATAR } from "../assets/defaultAssets";
 import type { EducationItem, PersonalInfo } from "../types";
+import { CandidateContacts } from "./CandidateContacts";
 
 interface CandidateProfileProps {
   info: PersonalInfo;
@@ -57,27 +58,11 @@ export const CandidateProfile = ({ info, education }: CandidateProfileProps): Re
         <span className="font-medium text-neutral-800">{info.degreeSummary}</span>
       </div>
 
-      {/* Row 3: Contacts：允许换行，避免邮箱变长时溢出纸张 */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-0.5 text-[12px] text-neutral-800 pt-0.5">
-        <div className="flex items-center gap-1">
-          <Phone className="w-3.5 h-3.5 text-nenu flex-shrink-0" />
-          <span className="font-bold text-neutral-900">电话：</span>
-          <span className="font-medium tracking-wide">{info.phone}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <MessageSquare className="w-3.5 h-3.5 text-nenu flex-shrink-0" />
-          <span className="font-bold text-neutral-900">微信：</span>
-          <span className="font-medium">{info.wechat}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <Mail className="w-3.5 h-3.5 text-nenu flex-shrink-0" />
-          <span className="font-bold text-neutral-900">邮箱：</span>
-          <span className="font-medium">{info.email}</span>
-        </div>
-      </div>
+      {/* Row 3: Contacts：允许换行，避免邮箱或住址变长时溢出纸张 */}
+      <CandidateContacts info={info} />
 
       {/* Row 4: Professional Qualifications */}
-      <div className="flex items-center gap-1.5 text-[11.5px] pt-0.5">
+      <div className="flex items-center gap-1.5 text-[12px] pt-0.5">
         <div className="flex items-center gap-1 text-neutral-900 font-bold flex-shrink-0">
           <Award className="w-3.5 h-3.5 text-amber-600" />
           <span>资格证书：</span>
@@ -92,6 +77,13 @@ export const CandidateProfile = ({ info, education }: CandidateProfileProps): Re
             </span>
           ))}
         </div>
+        {info.address ? (
+          <div className="ml-auto flex flex-shrink-0 items-center gap-1 text-[12px]">
+            <MapPin className="w-3.5 h-3.5 text-nenu flex-shrink-0" />
+            <span className="font-bold text-neutral-900">住址：</span>
+            <span className="font-medium text-neutral-800">{info.address}</span>
+          </div>
+        ) : null}
       </div>
 
       {/* Row 5: Education：并入照片右侧，按列对齐两段学历 */}

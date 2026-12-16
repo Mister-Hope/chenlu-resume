@@ -2,86 +2,87 @@ import { FileText } from "lucide-react";
 import type { ReactElement } from "react";
 
 import type { PublicationSummary, ResearchPaper } from "../types";
-import { PAPER_LEVEL_BADGE_STYLE } from "./paperLevelStyles";
+import { PENDING_PUBLICATION_BADGE_STYLE, PUBLICATION_BADGE_STYLE } from "./paperLevelStyles";
 import { ResumeSectionHeader } from "./ResumeSectionHeader";
 
 interface PublicationsSectionProps {
   papers: ResearchPaper[];
+  intro: string;
   participation?: PublicationSummary;
 }
 
-/** 学术成果的分组顺序：一作在前，共同一作其次；参与作者合并为一行汇总 */
-const AUTHORSHIP_GROUPS = ["第一作者", "共同一作"] as const;
-
-/** 科研简历的「学术成果」：按署名位次分组，展示作者、期刊、年份与影响因子 */
+/** 科研简历的「学术成果」：概述、第一作者论文（题目、期刊、级别与状态）及参与作者说明 */
 export const PublicationsSection = ({
   papers,
+  intro,
   participation,
-}: PublicationsSectionProps): ReactElement => (
-  <div className="mb-2">
-    <ResumeSectionHeader icon={<FileText className="w-3.5 h-3.5" />} title="学术成果" />
+}: PublicationsSectionProps): ReactElement => {
+  const publishedCount = papers.filter((paper) => paper.status === "published").length;
+  const pendingCount = papers.filter(
+    (paper) => paper.status === "reviewing" || paper.status === "submitted",
+  ).length;
 
-    <div className="space-y-1.5">
-      {AUTHORSHIP_GROUPS.map((authorship) => {
-        const group = papers.filter((paper) => paper.authorship === authorship);
+  return (
+    <div className="mb-2">
+      <ResumeSectionHeader icon={<FileText className="w-3.5 h-3.5" />} title="学术成果" />
 
-        if (group.length === 0) return null;
+      <div className="space-y-1">
+        {intro ? (
+          <p className="font-serif-sc text-[11.5px] leading-[1.4] tracking-wide text-neutral-800">
+            {intro}
+          </p>
+        ) : null}
 
-        return (
-          <div key={authorship}>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-bold text-nenu">{authorship}</span>
-              <span className="text-[10px] font-medium text-neutral-500">{group.length} 篇</span>
+        {papers.length > 0 ? (
+          <div>
+            <div className="flex items-center gap-1.5 leading-none">
+              <span className="text-[11px] font-bold text-nenu">第一作者</span>
+              <span className="text-[10px] font-medium text-neutral-500">
+                已发表 {publishedCount} 篇
+              </span>
+              {pendingCount > 0 ? (
+                <span className="text-[10px] font-medium text-neutral-500">
+                  在投 {pendingCount} 篇
+                </span>
+              ) : null}
               <span className="h-px flex-1 bg-neutral-200" />
             </div>
 
-            {group.map((paper) => (
-              <article
-                key={paper.id}
-                className="mt-0.5 flex items-baseline justify-between gap-2 py-0.5"
-              >
-                <p className="min-w-0 text-[10.5px] leading-[1.4] text-neutral-600">
-                  {paper.authors ? (
-                    <span className="font-semibold text-neutral-900">{paper.authors}</span>
-                  ) : null}
-                  {paper.authors ? " · " : null}
-                  <span className="font-serif font-semibold italic text-neutral-900">
-                    {paper.journal}
-                  </span>
-                  {paper.year ? `, ${paper.year}` : null}
-                  {paper.impactFactor ? ` · IF ${paper.impactFactor}` : null}
+            {papers.map((paper) => (
+              <article key={paper.id} className="mt-1">
+                <p className="text-[10.5px] font-normal leading-[1.35] tracking-[0.005em] text-neutral-700">
+                  {paper.title}
                 </p>
-                <span
-                  className={`flex-shrink-0 rounded px-1.5 text-[10.5px] ${
-                    PAPER_LEVEL_BADGE_STYLE[paper.level]
-                  }`}
-                >
-                  {paper.tier}
-                </span>
+                <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                  <p className="min-w-0 text-[11.5px] leading-[1.35]">
+                    <span className="font-serif font-bold italic leading-none tracking-[0.01em] text-nenu">
+                      {paper.journal}
+                    </span>
+                  </p>
+                  <span
+                    className={`flex-shrink-0 rounded-[3px] px-1.5 py-px text-[10.5px] leading-[1.35] ${
+                      paper.status === "published"
+                        ? PUBLICATION_BADGE_STYLE[paper.level]
+                        : PENDING_PUBLICATION_BADGE_STYLE
+                    }`}
+                  >
+                    {paper.tier}
+                  </span>
+                </div>
               </article>
             ))}
           </div>
-        );
-      })}
+        ) : null}
 
-      {participation ? (
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed border-neutral-200 pt-1">
-          <span className="text-[11px] font-bold text-nenu">参与作者</span>
-          <span className="text-[10.5px] font-medium text-neutral-600">
-            作为参与作者发表论文 {participation.count} 篇
-          </span>
-          {participation.badges.map((badge, index) => (
-            <span
-              key={badge.label}
-              className={`${index === 0 ? "ml-auto" : ""} rounded px-1.5 text-[10px] ${
-                PAPER_LEVEL_BADGE_STYLE[badge.level]
-              }`}
-            >
-              {badge.label}
+        {participation ? (
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-dashed border-neutral-200 pt-1">
+            <span className="text-[11px] font-bold text-nenu">参与作者</span>
+            <span className="text-[10.5px] font-medium leading-[1.4] text-neutral-600">
+              {participation.text}
             </span>
-          ))}
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
-  </div>
-);
+  );
+};

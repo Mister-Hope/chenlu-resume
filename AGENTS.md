@@ -4,13 +4,17 @@
 
 ## 概览
 
-单页 A4 求职简历，技术栈：React 19 + Vite 8 + Tailwind CSS v4 + TypeScript，lint / 格式化用 oxlint + oxfmt（配置继承 `oxc-config-hope`）。无后端、无路由、无状态管理，整个应用就是一个静态页面。
+单页 A4 求职简历，技术栈：React 19 + Vite 8 + Tailwind CSS v4 + TypeScript，lint / 格式化用 oxlint + oxfmt（配置继承 `oxc-config-hope`）。无后端、无路由、无状态管理，整个应用就是一个静态页面。同一个应用提供教师、科研与极简三套预设，通过 Vite mode 选择。
 
 ## 命令
 
 ```bash
 pnpm dev         # 本地预览
 pnpm build       # 构建到 dist/
+pnpm dev:research   # 本地预览科研预设
+pnpm build:research # 构建科研预设到 dist/
+pnpm dev:minimal    # 本地预览极简预设
+pnpm build:minimal  # 构建极简预设到 dist/
 pnpm check       # TypeScript 类型检查（tsc --noEmit）
 pnpm lint        # 自动修复：oxlint --fix && oxfmt
 pnpm lint:check  # 只校验不改文件，CI 使用
@@ -30,9 +34,12 @@ src/App.tsx                    页面骨架，按顺序拼装各板块
 src/index.css                  Tailwind 入口、主题色、A4 纸张与打印样式
 src/fonts.css                  由 fonts:fetch 自动生成，勿手改
 src/types.ts                   所有数据类型
-src/data/resumeData.ts         简历正文（唯一内容来源）
+src/data/resumeData.ts         按预设选择简历数据
+src/data/teachingResume.ts     教师预设正文
+src/data/researchResume.ts     科研预设正文
+src/data/minimalResume.ts      极简预设正文（取自 Word 文档）
 src/data/siteMeta.ts           站点元信息（标题 / 简介 / 地址 / 分享图）
-src/components/                各板块组件 + A4Page + PrintToolbar
+src/components/                各板块组件 + 极简预设的 Minimal*.tsx + A4Page + PrintToolbar
 src/assets/                    头像、校徽、二维码、字体子集
 public/og-image.png            社交平台分享大图（1200×630），构建时原样复制到 dist 根
 scripts/fetch-fonts.mjs        字体子集化下载 + 覆盖校验
@@ -40,9 +47,10 @@ scripts/fetch-fonts.mjs        字体子集化下载 + 覆盖校验
 
 ## 内容修改：只动数据文件
 
-简历正文全部在 `src/data/resumeData.ts`，组件只负责渲染。改文案不需要碰组件。
+三套预设的正文分别在 `src/data/teachingResume.ts`、`src/data/researchResume.ts` 与 `src/data/minimalResume.ts`，由 `getResumeData(variant)` 选择；组件只负责渲染。改文案不需要碰组件。
 
-- 导出名是 `resumeData`（不要改成 `initialResumeData` 之类的名字，项目没有编辑态）。
+- 构建模式在 `vite.config.ts` 与 `App.tsx` 中映射为 `teaching` / `research` / `minimal`，未知模式回退到 `teaching`。新增脚本或 mode 时要同步 `package.json`。
+- 极简预设使用 `MinimalResumeData` 与 `Minimal*.tsx` 纯文字组件，不引入头像、校徽、二维码或图标；正文只采用来源 Word 的简历内容，不收录文末说明，也不复刻原文的黄色高亮。期刊名统一斜体、论文标题不用斜体。
 - `photoUrl` / `schoolLogoUrl` 是可选项，留空时组件回退到 `src/assets` 里的默认图片；**不要在数据里再写一遍默认值**。
 - 奖项名以「 ×N」结尾表示获得 N 次，`HonorsSection` 会把 `×N` 拆出来渲染成主题蓝加粗。
 - `ResearchPaper.authorship` 是普通字符串（不限定枚举），可以是「第一作者」「共同一作」「第二作者」「通讯作者」等；`ResearchSection` 只把「第一作者」「共同一作」高亮，其余用中性色。
@@ -80,7 +88,7 @@ scripts/fetch-fonts.mjs        字体子集化下载 + 覆盖校验
 
 ## 字体：完全离线子集
 
-`scripts/fetch-fonts.mjs` 扫描 `src/**` 与 `index.html`，收集实际用到的字符，通过 Google Fonts CSS2 API 的 `text=` 参数 + `wght@400..700` 可变轴，为 4 个字体族各生成一个只含这些字的 woff2（合计约 340 KB）。
+`scripts/fetch-fonts.mjs` 扫描 `src/**` 与 `index.html`，收集实际用到的字符，通过 Google Fonts CSS2 API 的 `text=` 参数 + `wght@400..700` 可变轴，为 4 个字体族各生成一个只含这些字的 woff2（三套预设的字符合并收录，当前合计约 400 KB）。
 
 - 脚本会剥离块注释与行注释（`//` 前不是冒号才算行注释，以保留 `https://` 这类 URL），避免注释里的汉字被算进子集。
 - 结束后解析 woff2 的 cmap 校验「所有字符均有字形覆盖」，有缺失会以 ⚠️ 列出。
