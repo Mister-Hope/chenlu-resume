@@ -7,6 +7,8 @@ minimumReleaseAgeExclude:
   - oxfmt
   - oxlint
   - oxlint-tsgolint
+  - "@vitejs/plugin-react@6.4.0"
+  - lucide-react@1.95.0
 minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
 trustPolicyExcludePrune: true
